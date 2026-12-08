@@ -4,7 +4,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CtaSupervision.Tests.Infrastructure;
 
-/// <summary>Base SQLite en mémoire, vivante tant que la connexion reste ouverte.</summary>
+/// <summary>
+/// Base SQLite en mémoire, vivante tant que la connexion reste ouverte.
+/// Le schéma est créé par les migrations, ce qui les teste au passage.
+/// </summary>
 internal sealed class SqliteTestDatabase : IDisposable
 {
     private readonly SqliteConnection _connection = new("DataSource=:memory:");
@@ -13,7 +16,7 @@ internal sealed class SqliteTestDatabase : IDisposable
     {
         _connection.Open();
         using var context = CreateContext();
-        context.Database.EnsureCreated();
+        context.Database.Migrate();
     }
 
     public SupervisionDbContext CreateContext() =>
