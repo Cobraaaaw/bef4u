@@ -1,5 +1,6 @@
 @page
 @using CtaSupervision.Domain.Scheduling
+@using CtaSupervision.Web.ViewModels
 @model ScheduleModel
 @{
     ViewData["Title"] = "Planning";
@@ -27,10 +28,7 @@
                 <div class="col-md-4">
                     <label class="form-label" for="unoccupiedMode">Mode en dehors des plages</label>
                     <select class="form-select" id="unoccupiedMode" name="unoccupiedMode">
-                        @foreach (var (value, label) in Model.ModeOptions)
-                        {
-                            <option value="@value" selected="@(value == (int)Model.Settings.UnoccupiedMode)">@label</option>
-                        }
+                        <partial name="_OptionList" model="@(new OptionListModel(Model.ModeOptions, (int)Model.Settings.UnoccupiedMode))" />
                     </select>
                 </div>
                 <div class="col-md-2 d-grid">
@@ -100,10 +98,7 @@
                 <div class="col-md-3">
                     <label class="form-label" asp-for="NewSlot.Mode">Mode</label>
                     <select class="form-select" asp-for="NewSlot.Mode">
-                        @foreach (var (value, label) in Model.ModeOptions)
-                        {
-                            <option value="@value">@label</option>
-                        }
+                        <partial name="_OptionList" model="@(new OptionListModel(Model.ModeOptions, (int)Model.NewSlot.Mode))" />
                     </select>
                 </div>
                 <div class="col-md-2 d-grid">

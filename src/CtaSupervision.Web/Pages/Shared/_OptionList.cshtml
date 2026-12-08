@@ -1,0 +1,6 @@
+@using CtaSupervision.Web.ViewModels
+@model OptionListModel
+@foreach (var (value, label) in Model.Options)
+{
+    <option value="@value" selected="@(Model.SelectedValue == value)">@label</option>
+}
