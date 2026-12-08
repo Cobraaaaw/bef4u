@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <ItemGroup>
+    <!-- Outils de conception EF Core (dotnet ef migrations), non déployés. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\CtaSupervision.Infrastructure\CtaSupervision.Infrastructure.csproj" />
   </ItemGroup>
 </Project>
