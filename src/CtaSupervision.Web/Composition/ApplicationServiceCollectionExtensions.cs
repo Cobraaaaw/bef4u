@@ -1,5 +1,6 @@
 using CtaSupervision.Application.Abstractions;
 using CtaSupervision.Application.Alarms;
+using CtaSupervision.Application.Energy;
 using CtaSupervision.Application.History;
 using CtaSupervision.Application.Monitoring;
 using CtaSupervision.Application.Scheduling;
@@ -56,6 +57,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<IPlantMonitor, PlantMonitor>();
 
         services.AddHostedService<PlantPollingWorker>();
+        services.AddHostedService<HistoryRetentionWorker>();
     }
 
     private static void AddScheduling(IServiceCollection services)
@@ -71,6 +73,8 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<ISetpointService, SetpointService>();
         services.AddScoped<IAlarmService, AlarmService>();
         services.AddScoped<IHistoryService, HistoryService>();
+        services.AddScoped<IHistoryRetentionService, HistoryRetentionService>();
+        services.AddScoped<IEnergyReportService, EnergyReportService>();
         services.AddScoped<IUserService, UserService>();
     }
 

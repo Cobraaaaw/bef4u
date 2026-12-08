@@ -10,10 +10,8 @@
 
     const chart = new Chart(document.getElementById("history-chart"), {
         type: "line",
-        data: { labels: [], datasets: [{ label: "", data: [], borderColor: "#185fa5", borderWidth: 2, pointRadius: 0, tension: 0.2 }] },
+        data: { labels: [], datasets: [{ label: "", data: [], borderColor: window.ctaCharts.primaryColor, borderWidth: 2, pointRadius: 0, tension: 0.2 }] },
         options: {
-            animation: false,
-            maintainAspectRatio: false,
             interaction: { mode: "index", intersect: false },
             scales: { x: { ticks: { maxTicksLimit: 8 } } },
             plugins: { legend: { display: true } },
