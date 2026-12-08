@@ -6,4 +6,7 @@
   <ItemGroup>
     <ProjectReference Include="..\CtaSupervision.Application\CtaSupervision.Application.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="CtaSupervision.Tests" />
+  </ItemGroup>
 </Project>

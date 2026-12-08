@@ -1,0 +1,108 @@
+using CtaSupervision.Application.Models;
+using CtaSupervision.Domain.Alarms;
+using CtaSupervision.Domain.Alarms.Conditions;
+using CtaSupervision.Infrastructure.Persistence.Repositories;
+
+namespace CtaSupervision.Tests.Infrastructure;
+
+[TestFixture]
+public sealed class RepositoryTests
+{
+    private static readonly DateTimeOffset T0 = new(2026, 12, 8, 9, 0, 0, TimeSpan.Zero);
+    private static readonly AlarmDefinition Alarm = new("TEST", "Alarme de test", AlarmSeverity.Warning,
+        new DigitalCondition("P"), TimeSpan.Zero);
+
+    private SqliteTestDatabase _database = null!;
+
+    [SetUp]
+    public void SetUp() => _database = new SqliteTestDatabase();
+
+    [TearDown]
+    public void TearDown() => _database.Dispose();
+
+    [Test]
+    public async Task Une_alarme_apparait_puis_disparait()
+    {
+        await using (var context = _database.CreateContext())
+        {
+            var repository = new EfAlarmRepository(context);
+            await repository.RecordAsync([new AlarmTransition(Alarm, AlarmTransitionKind.Raised, T0)], CancellationToken.None);
+            Assert.That(await repository.GetActiveAsync(CancellationToken.None), Has.Count.EqualTo(1));
+        }
+
+        await using (var context = _database.CreateContext())
+        {
+            var repository = new EfAlarmRepository(context);
+            await repository.RecordAsync(
+                [new AlarmTransition(Alarm, AlarmTransitionKind.Cleared, T0.AddMinutes(1))], CancellationToken.None);
+
+            var history = await repository.GetHistoryAsync(10, CancellationToken.None);
+            Assert.Multiple(async () =>
+            {
+                Assert.That(await repository.GetActiveAsync(CancellationToken.None), Is.Empty);
+                Assert.That(history.Single().ClearedAt, Is.EqualTo(T0.AddMinutes(1)));
+            });
+        }
+    }
+
+    [Test]
+    public async Task Une_alarme_ne_s_acquitte_qu_une_fois()
+    {
+        await using var context = _database.CreateContext();
+        var repository = new EfAlarmRepository(context);
+        await repository.RecordAsync([new AlarmTransition(Alarm, AlarmTransitionKind.Raised, T0)], CancellationToken.None);
+        var id = (await repository.GetActiveAsync(CancellationToken.None)).Single().Id;
+
+        var first = await repository.AcknowledgeAsync(id, "technicien", T0, CancellationToken.None);
+        var second = await repository.AcknowledgeAsync(id, "technicien", T0, CancellationToken.None);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(first, Is.True);
+            Assert.That(second, Is.False);
+        });
+    }
+
+    [Test]
+    public async Task CloseAllActive_clot_les_alarmes_orphelines()
+    {
+        await using var context = _database.CreateContext();
+        var repository = new EfAlarmRepository(context);
+        await repository.RecordAsync([new AlarmTransition(Alarm, AlarmTransitionKind.Raised, T0)], CancellationToken.None);
+
+        await repository.CloseAllActiveAsync(T0.AddHours(1), CancellationToken.None);
+
+        Assert.That(await repository.GetActiveAsync(CancellationToken.None), Is.Empty);
+    }
+
+    [Test]
+    public async Task Une_serie_est_filtree_par_point_et_periode_puis_triee()
+    {
+        await using var context = _database.CreateContext();
+        var repository = new EfMeasurementRepository(context);
+        await repository.AddRangeAsync(
+        [
+            new MeasurementSample(T0.AddMinutes(2), "A", 3),
+            new MeasurementSample(T0, "A", 1),
+            new MeasurementSample(T0.AddMinutes(1), "B", 99),
+            new MeasurementSample(T0.AddHours(2), "A", 50),
+        ], CancellationToken.None);
+
+        var series = await repository.GetSeriesAsync("A", T0, T0.AddHours(1), CancellationToken.None);
+
+        Assert.That(series.Select(sample => sample.Value), Is.EqualTo([1.0, 3.0]));
+    }
+
+    [Test]
+    public async Task Le_journal_d_audit_restitue_les_dernieres_modifications_en_premier()
+    {
+        await using var context = _database.CreateContext();
+        var auditLog = new EfAuditLog(context);
+        await auditLog.RecordAsync(new AuditEntry(T0, "a", "P", null, 1), CancellationToken.None);
+        await auditLog.RecordAsync(new AuditEntry(T0.AddMinutes(1), "b", "P", 1, 2), CancellationToken.None);
+
+        var recent = await auditLog.GetRecentAsync(1, CancellationToken.None);
+
+        Assert.That(recent.Single().User, Is.EqualTo("b"));
+    }
+}

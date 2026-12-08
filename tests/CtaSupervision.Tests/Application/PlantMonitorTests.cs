@@ -123,6 +123,6 @@ public sealed class PlantMonitorTests
 
         var snapshot = await _monitor.RunCycleAsync(CancellationToken.None);
 
-        Assert.That(snapshot.ActiveAlarms, Is.EquivalentTo(new[] { active }));
+        Assert.That(snapshot.ActiveAlarms, Is.EquivalentTo([active]));
     }
 }
