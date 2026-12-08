@@ -1,26 +1,43 @@
+using System.Globalization;
+using CtaSupervision.Infrastructure;
+using CtaSupervision.Infrastructure.Persistence;
+using CtaSupervision.Web.Composition;
+using CtaSupervision.Web.Endpoints;
+using CtaSupervision.Web.Realtime;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 builder.Services.AddRazorPages();
+builder.Services.AddSignalR();
+builder.Services.AddSupervisionApplication(builder.Configuration);
+builder.Services.AddSupervisionInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
+// Saisies en culture invariante (« 21.5 », format des champs HTML number) ;
+// l'affichage est formaté explicitement en français par PointValueFormatter.
+app.UseRequestLocalization(options =>
+{
+    options.DefaultRequestCulture = new(CultureInfo.InvariantCulture);
+    options.SupportedCultures = [CultureInfo.InvariantCulture];
+    options.SupportedUICultures = [CultureInfo.InvariantCulture];
+    options.RequestCultureProviders.Clear();
+});
+
 app.UseHttpsRedirection();
-
 app.UseRouting();
-
 app.UseAuthorization();
 
 app.MapStaticAssets();
-app.MapRazorPages()
-   .WithStaticAssets();
+app.MapRazorPages().WithStaticAssets();
+app.MapHub<PlantHub>(PlantHub.Route);
+app.MapHistoryApi();
 
-app.Run();
+await app.Services.InitializeSupervisionDatabaseAsync();
+await app.RunAsync();
