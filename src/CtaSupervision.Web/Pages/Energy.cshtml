@@ -1,0 +1,60 @@
+@page
+@using System.Globalization
+@model EnergyModel
+@{
+    ViewData["Title"] = "Énergie";
+}
+
+<h1 class="h3 mb-3">Énergie récupérée par la roue</h1>
+
+<p class="text-muted">
+    Chaleur (en hiver) ou fraîcheur (en été) que la roue a transférée de l'air repris vers l'air neuf,
+    sans consommer d'énergie de chauffage ni de refroidissement. Calculée en intégrant la puissance
+    récupérée historisée ; les périodes où la supervision était arrêtée ne sont pas comptées.
+</p>
+
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-auto">
+        <label class="form-label" for="days">Période</label>
+        <select class="form-select" id="days" name="days" onchange="this.form.submit()">
+            @foreach (var option in EnergyModel.PeriodOptions)
+            {
+                <option value="@option" selected="@(option == Model.Days)">@option derniers jours</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto ms-auto">
+        <div class="card">
+            <div class="card-body py-2">
+                <div class="small text-muted">Total sur la période</div>
+                <div class="fs-4 fw-semibold">@EnergyModel.FormatEnergy(Model.Total)</div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="chart-container">
+            <canvas id="energy-chart" aria-label="Énergie récupérée par jour"
+                    data-labels="@string.Join('|', Model.Report.Select(day => EnergyModel.FormatDate(day.Day)))"
+                    data-values="@string.Join('|', Model.Report.Select(day => day.RecoveredKilowattHours.ToString("F2", CultureInfo.InvariantCulture)))"></canvas>
+        </div>
+    </div>
+</div>
+
+<table class="table table-sm bg-white">
+    <thead><tr><th>Jour</th><th class="text-end">Énergie récupérée</th></tr></thead>
+    <tbody>
+        @foreach (var day in Model.Report.Reverse())
+        {
+            <tr><td>@EnergyModel.FormatDate(day.Day)</td><td class="text-end">@EnergyModel.FormatEnergy(day.RecoveredKilowattHours)</td></tr>
+        }
+    </tbody>
+</table>
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.min.js"></script>
+    <script src="~/js/chart-defaults.js" asp-append-version="true"></script>
+    <script src="~/js/energy.js" asp-append-version="true"></script>
+}

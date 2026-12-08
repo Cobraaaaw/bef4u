@@ -11,4 +11,7 @@ public interface IMeasurementRepository
         DateTimeOffset since,
         DateTimeOffset until,
         CancellationToken cancellationToken);
+
+    /// <summary>Supprime les mesures antérieures à la date donnée et retourne leur nombre.</summary>
+    Task<int> DeleteOlderThanAsync(DateTimeOffset cutoff, CancellationToken cancellationToken);
 }
