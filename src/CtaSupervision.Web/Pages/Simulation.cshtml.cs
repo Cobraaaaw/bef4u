@@ -1,10 +1,13 @@
 using CtaSupervision.Domain.Common;
 using CtaSupervision.Infrastructure.Simulation;
+using CtaSupervision.Web.Security;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CtaSupervision.Web.Pages;
 
-/// <summary>Commandes du simulateur. Page indisponible lorsqu'un automate réel est branché.</summary>
+/// <summary>Commandes du simulateur, réservées aux administrateurs. Page indisponible lorsqu'un automate réel est branché.</summary>
+[Authorize(Policy = Policies.CanAdminister)]
 public sealed class SimulationModel(IEnumerable<ISimulationControl> simulationControls) : SupervisionPageModel
 {
     public sealed record FaultView(SimulationFaults Fault, string Label, string Effect, bool IsActive);
@@ -37,26 +40,27 @@ public sealed class SimulationModel(IEnumerable<ISimulationControl> simulationCo
         return Page();
     }
 
-    public IActionResult OnPostFault(SimulationFaults fault, bool active) =>
-        Apply(simulation => simulation.SetFault(fault, active), active ? "Panne déclenchée." : "Panne supprimée.");
+    public Task<IActionResult> OnPostFaultAsync(SimulationFaults fault, bool active) =>
+        ApplyAsync(simulation => simulation.SetFault(fault, active), active ? "Panne déclenchée." : "Panne supprimée.");
 
-    public IActionResult OnPostOutdoor(double? temperature) =>
-        Apply(simulation => simulation.OutdoorTemperatureOverride = temperature,
+    public Task<IActionResult> OnPostOutdoorAsync(double? temperature) =>
+        ApplyAsync(simulation => simulation.OutdoorTemperatureOverride = temperature,
             temperature is null ? "Retour au profil météo journalier." : "Température extérieure imposée.");
 
-    private IActionResult Apply(Action<ISimulationControl> action, string successMessage)
+    private async Task<IActionResult> ApplyAsync(Action<ISimulationControl> action, string successMessage)
     {
-        if (_simulation is null)
+        if (_simulation is not { } simulation)
         {
             return NotFound();
         }
 
-        if (!ModelState.IsValid)
-        {
-            return RedirectWithStatus(OperationResult.Failure("Valeur invalide."), string.Empty);
-        }
-
-        action(_simulation);
-        return RedirectWithStatus(OperationResult.Success(), successMessage);
+        return await ExecuteAuthorizedAsync(
+            Policies.CanAdminister,
+            () =>
+            {
+                action(simulation);
+                return Task.FromResult(OperationResult.Success());
+            },
+            successMessage);
     }
 }

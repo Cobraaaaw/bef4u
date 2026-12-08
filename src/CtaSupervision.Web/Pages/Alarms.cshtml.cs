@@ -1,6 +1,7 @@
 using CtaSupervision.Application.Abstractions;
 using CtaSupervision.Application.Alarms;
 using CtaSupervision.Application.Models;
+using CtaSupervision.Web.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CtaSupervision.Web.Pages;
@@ -19,9 +20,9 @@ public sealed class AlarmsModel(IAlarmService alarmService, IPlantSnapshotStore 
         History = await alarmService.GetHistoryAsync(HistoryCount, cancellationToken);
     }
 
-    public async Task<IActionResult> OnPostAcknowledgeAsync(long id, CancellationToken cancellationToken)
-    {
-        var result = await alarmService.AcknowledgeAsync(id, cancellationToken);
-        return RedirectWithStatus(result, "Alarme acquittée.");
-    }
+    public Task<IActionResult> OnPostAcknowledgeAsync(long id, CancellationToken cancellationToken) =>
+        ExecuteAuthorizedAsync(
+            Policies.CanOperate,
+            () => alarmService.AcknowledgeAsync(id, cancellationToken),
+            "Alarme acquittée.");
 }

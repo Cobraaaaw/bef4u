@@ -30,11 +30,15 @@ else
                         {
                             <span class="small text-muted">@alarm.AcknowledgedBy, @PointValueFormatter.FormatTimestamp(acknowledged)</span>
                         }
-                        else
+                        else if (Model.CanAcknowledge)
                         {
                             <form method="post" asp-page="/Alarms" asp-page-handler="Acknowledge" asp-route-id="@alarm.Id">
                                 <button type="submit" class="btn btn-sm btn-outline-primary">Acquitter</button>
                             </form>
+                        }
+                        else
+                        {
+                            <span class="small text-muted">Non acquittée</span>
                         }
                     </td>
                 </tr>

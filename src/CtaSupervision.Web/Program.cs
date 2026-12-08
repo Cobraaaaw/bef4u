@@ -1,14 +1,17 @@
 using System.Globalization;
 using CtaSupervision.Infrastructure;
 using CtaSupervision.Infrastructure.Persistence;
+using CtaSupervision.Infrastructure.Security;
 using CtaSupervision.Web.Composition;
 using CtaSupervision.Web.Endpoints;
 using CtaSupervision.Web.Realtime;
+using CtaSupervision.Web.Security;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorPages();
 builder.Services.AddSignalR();
+builder.Services.AddSupervisionSecurity();
 builder.Services.AddSupervisionApplication(builder.Configuration);
 builder.Services.AddSupervisionInfrastructure(builder.Configuration);
 
@@ -32,12 +35,14 @@ app.UseRequestLocalization(options =>
 
 app.UseHttpsRedirection();
 app.UseRouting();
+app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapStaticAssets();
+app.MapStaticAssets().AllowAnonymous();
 app.MapRazorPages().WithStaticAssets();
 app.MapHub<PlantHub>(PlantHub.Route);
 app.MapHistoryApi();
 
 await app.Services.InitializeSupervisionDatabaseAsync();
+await app.Services.SeedSupervisionUsersAsync();
 await app.RunAsync();
