@@ -151,4 +151,26 @@ public sealed class RepositoryTests
             Assert.That(await repository.GetSettingsAsync(CancellationToken.None), Is.EqualTo(new ScheduleSettings(true, OperatingMode.Economy)));
         });
     }
+
+    [Test]
+    public async Task La_purge_ne_supprime_que_les_mesures_anterieures_a_la_date_limite()
+    {
+        await using var context = _database.CreateContext();
+        var repository = new EfMeasurementRepository(context);
+        await repository.AddRangeAsync(
+        [
+            new MeasurementSample(T0.AddDays(-40), "A", 1),
+            new MeasurementSample(T0.AddDays(-31), "A", 2),
+            new MeasurementSample(T0.AddDays(-1), "A", 3),
+        ], CancellationToken.None);
+
+        var deleted = await repository.DeleteOlderThanAsync(T0.AddDays(-30), CancellationToken.None);
+        var remaining = await repository.GetSeriesAsync("A", T0.AddDays(-100), T0, CancellationToken.None);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(deleted, Is.EqualTo(2));
+            Assert.That(remaining.Select(sample => sample.Value), Is.EqualTo([3.0]));
+        });
+    }
 }

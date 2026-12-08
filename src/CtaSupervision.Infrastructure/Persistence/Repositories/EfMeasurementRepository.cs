@@ -33,4 +33,9 @@ internal sealed class EfMeasurementRepository(SupervisionDbContext context) : IM
             .Select(record => new MeasurementSample(record.Timestamp, record.PointId, record.Value))
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
+
+    public Task<int> DeleteOlderThanAsync(DateTimeOffset cutoff, CancellationToken cancellationToken) =>
+        context.Measurements
+            .Where(record => record.Timestamp < cutoff)
+            .ExecuteDeleteAsync(cancellationToken);
 }

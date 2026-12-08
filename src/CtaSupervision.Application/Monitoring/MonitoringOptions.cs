@@ -13,4 +13,10 @@ public sealed class MonitoringOptions
 
     /// <summary>Intervalle de vérification du planning horaire.</summary>
     public TimeSpan ScheduleInterval { get; set; } = TimeSpan.FromSeconds(30);
+
+    /// <summary>Durée de conservation de l'historique des mesures.</summary>
+    public TimeSpan HistoryRetention { get; set; } = TimeSpan.FromDays(30);
+
+    /// <summary>Intervalle de purge de l'historique.</summary>
+    public TimeSpan RetentionInterval { get; set; } = TimeSpan.FromHours(1);
 }
