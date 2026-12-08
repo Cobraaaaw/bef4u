@@ -9,4 +9,14 @@
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      CVE-2025-6965 : moteur SQLite natif < 3.50.2 embarqué par SQLitePCLRaw 2.1.x (dépendance d'EF Core 9).
+      Exploitable par des requêtes SQL forgées ; ici, la base est un fichier local et toutes les requêtes
+      passent par EF Core, paramétrées, sans SQL fourni par l'utilisateur. Risque accepté pour la démo.
+      À retirer en passant à SQLitePCLRaw 3.x (ou à SQL Server en production).
+    -->
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-2m69-gcr7-jv3q" />
+  </ItemGroup>
 </Project>
