@@ -29,6 +29,11 @@ public sealed class PointValueFormatter(IPointCatalog catalog)
         return string.IsNullOrEmpty(point.Unit) ? formatted : $"{formatted} {point.Unit}";
     }
 
+    public static string FormatDay(DayOfWeek day) =>
+        DisplayCulture.TextInfo.ToTitleCase(DisplayCulture.DateTimeFormat.GetDayName(day));
+
+    public static string FormatTime(TimeOnly time) => time.ToString("HH:mm", DisplayCulture);
+
     public static string FormatTimestamp(DateTimeOffset timestamp) =>
         timestamp.ToLocalTime().ToString("dd/MM/yyyy HH:mm:ss", DisplayCulture);
 }

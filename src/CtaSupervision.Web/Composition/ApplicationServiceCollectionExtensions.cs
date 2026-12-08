@@ -2,6 +2,7 @@ using CtaSupervision.Application.Abstractions;
 using CtaSupervision.Application.Alarms;
 using CtaSupervision.Application.History;
 using CtaSupervision.Application.Monitoring;
+using CtaSupervision.Application.Scheduling;
 using CtaSupervision.Application.Security;
 using CtaSupervision.Application.Setpoints;
 using CtaSupervision.Domain.Alarms;
@@ -26,6 +27,7 @@ public static class ApplicationServiceCollectionExtensions
 
         AddDomain(services);
         AddMonitoring(services);
+        AddScheduling(services);
         AddUseCases(services);
         AddWebAdapters(services);
 
@@ -54,6 +56,14 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<IPlantMonitor, PlantMonitor>();
 
         services.AddHostedService<PlantPollingWorker>();
+    }
+
+    private static void AddScheduling(IServiceCollection services)
+    {
+        services.AddSingleton<ScheduleTracker>();
+        services.AddScoped<IScheduleService, ScheduleService>();
+        services.AddScoped<IScheduleExecutor, ScheduleExecutor>();
+        services.AddHostedService<ScheduleWorker>();
     }
 
     private static void AddUseCases(IServiceCollection services)

@@ -1,0 +1,115 @@
+@page
+@using CtaSupervision.Domain.Scheduling
+@model ScheduleModel
+@{
+    ViewData["Title"] = "Planning";
+}
+
+<h1 class="h3 mb-3">Planning horaire</h1>
+
+<partial name="_StatusMessage" model="Model" />
+
+<p class="text-muted">
+    Le planning change le mode de la CTA au début de chaque plage. Une modification manuelle
+    (page Commandes) reste en vigueur jusqu'au prochain changement de plage.
+</p>
+
+<fieldset disabled="@(!Model.CanOperate)">
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="post" asp-page-handler="Settings" class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" id="isEnabled" name="isEnabled" value="true" checked="@Model.Settings.IsEnabled" />
+                        <label class="form-check-label" for="isEnabled">Planning actif</label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="unoccupiedMode">Mode en dehors des plages</label>
+                    <select class="form-select" id="unoccupiedMode" name="unoccupiedMode">
+                        @foreach (var (value, label) in Model.ModeOptions)
+                        {
+                            <option value="@value" selected="@(value == (int)Model.Settings.UnoccupiedMode)">@label</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2 d-grid">
+                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                </div>
+                <div class="col-md-3 small text-muted">
+                    Mode demandé maintenant : <strong>@Model.FormatMode(Model.RequestedNow)</strong>
+                    @if (!Model.Settings.IsEnabled)
+                    {
+                        <span>(planning inactif)</span>
+                    }
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <table class="table table-sm align-middle bg-white mb-4">
+        <thead>
+            <tr><th class="w-25">Jour</th><th>Plages</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var day in WeekDays.MondayFirst)
+            {
+                <tr>
+                    <td class="fw-semibold">@PointValueFormatter.FormatDay(day)</td>
+                    <td>
+                        @foreach (var slot in Model.SlotsOf(day))
+                        {
+                            <form method="post" asp-page-handler="Delete" asp-route-id="@slot.Id" class="d-inline-block me-2 mb-1">
+                                <span class="badge text-bg-light border">
+                                    @PointValueFormatter.FormatTime(slot.Start) – @PointValueFormatter.FormatTime(slot.End) : @Model.FormatMode(slot.Mode)
+                                    <button type="submit" class="btn-close btn-close-sm ms-1 align-middle" aria-label="Supprimer la plage"></button>
+                                </span>
+                            </form>
+                        }
+                        @if (!Model.SlotsOf(day).Any())
+                        {
+                            <span class="text-muted small">@Model.FormatMode(Model.Schedule.UnoccupiedMode) toute la journée</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="card">
+        <div class="card-body">
+            <h2 class="h5">Ajouter une plage</h2>
+            <form method="post" asp-page-handler="Add" class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label" asp-for="NewSlot.Day">Jour</label>
+                    <select class="form-select" asp-for="NewSlot.Day">
+                        @foreach (var day in WeekDays.MondayFirst)
+                        {
+                            <option value="@day">@PointValueFormatter.FormatDay(day)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" asp-for="NewSlot.Start">Début</label>
+                    <input class="form-control" type="time" asp-for="NewSlot.Start" asp-format="{0:HH:mm}" required />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" asp-for="NewSlot.End">Fin</label>
+                    <input class="form-control" type="time" asp-for="NewSlot.End" asp-format="{0:HH:mm}" required />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" asp-for="NewSlot.Mode">Mode</label>
+                    <select class="form-select" asp-for="NewSlot.Mode">
+                        @foreach (var (value, label) in Model.ModeOptions)
+                        {
+                            <option value="@value">@label</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2 d-grid">
+                    <button type="submit" class="btn btn-primary">Ajouter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</fieldset>
