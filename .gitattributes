@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.cs     text diff=csharp
+*.cshtml text
+*.sln    text eol=crlf
+*.png    binary
+*.ico    binary

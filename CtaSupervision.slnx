@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CtaSupervision.Application/CtaSupervision.Application.csproj" />
+    <Project Path="src/CtaSupervision.Domain/CtaSupervision.Domain.csproj" />
+    <Project Path="src/CtaSupervision.Infrastructure/CtaSupervision.Infrastructure.csproj" />
+    <Project Path="src/CtaSupervision.Web/CtaSupervision.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CtaSupervision.Tests/CtaSupervision.Tests.csproj" />
+  </Folder>
+</Solution>

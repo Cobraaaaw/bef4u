@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="..\CtaSupervision.Infrastructure\CtaSupervision.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>
