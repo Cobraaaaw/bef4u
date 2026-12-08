@@ -1,0 +1,84 @@
+@page
+@using System.Globalization
+@model CommandsModel
+@{
+    ViewData["Title"] = "Commandes";
+}
+
+<h1 class="h3 mb-3">Commandes et consignes</h1>
+
+<partial name="_StatusMessage" model="Model" />
+
+<div class="card mb-4">
+    <div class="card-body">
+        <p class="text-muted small mb-3">
+            Les consignes sont vérifiées par le serveur (bornes, valeurs autorisées) avant d'être envoyées à l'automate.
+            Chaque modification est enregistrée dans le journal.
+        </p>
+
+        @foreach (var setpoint in Model.Setpoints)
+        {
+            var point = setpoint.Point;
+            <form method="post" class="row g-2 align-items-center mb-3">
+                <input type="hidden" name="pointId" value="@point.Id" />
+                <label class="col-md-4 col-form-label fw-semibold" for="value-@point.Id">@point.Label</label>
+                <div class="col-md-2 text-muted">Actuel : <span data-display="@point.Id">@Model.Format(point.Id, setpoint.CurrentValue)</span></div>
+                <div class="col-md-4">
+                    @if (point.IsEnumerated)
+                    {
+                        <select class="form-select" id="value-@point.Id" name="value">
+                            @foreach (var (optionValue, optionLabel) in point.Options)
+                            {
+                                <option value="@optionValue" selected="@(setpoint.CurrentValue == optionValue)">@optionLabel</option>
+                            }
+                        </select>
+                    }
+                    else
+                    {
+                        <div class="input-group">
+                            <input type="number" class="form-control" id="value-@point.Id" name="value" required
+                                   step="@CommandsModel.StepOf(point)"
+                                   min="@point.Range?.Min.ToString(CultureInfo.InvariantCulture)"
+                                   max="@point.Range?.Max.ToString(CultureInfo.InvariantCulture)"
+                                   value="@setpoint.CurrentValue?.ToString(CultureInfo.InvariantCulture)" />
+                            <span class="input-group-text">@point.Unit</span>
+                        </div>
+                        @if (point.Range is { } range)
+                        {
+                            <div class="form-text">Plage autorisée : @Model.Format(point.Id, range.Min) à @Model.Format(point.Id, range.Max)</div>
+                        }
+                    }
+                </div>
+                <div class="col-md-2 d-grid">
+                    <button type="submit" class="btn btn-primary">Appliquer</button>
+                </div>
+            </form>
+        }
+    </div>
+</div>
+
+<h2 class="h5">Journal des modifications</h2>
+@if (Model.RecentChanges.Count == 0)
+{
+    <p class="text-muted">Aucune modification enregistrée.</p>
+}
+else
+{
+    <table class="table table-sm table-striped bg-white">
+        <thead>
+            <tr><th>Date</th><th>Utilisateur</th><th>Point</th><th>Ancienne valeur</th><th>Nouvelle valeur</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var change in Model.RecentChanges)
+            {
+                <tr>
+                    <td>@PointValueFormatter.FormatTimestamp(change.Timestamp)</td>
+                    <td>@change.User</td>
+                    <td>@Model.LabelOf(change.PointId)</td>
+                    <td>@Model.Format(change.PointId, change.PreviousValue)</td>
+                    <td>@Model.Format(change.PointId, change.NewValue)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

@@ -1,0 +1,16 @@
+@page
+@using CtaSupervision.Web.ViewModels
+@model AlarmsModel
+@{
+    ViewData["Title"] = "Alarmes";
+}
+
+<h1 class="h3 mb-3">Alarmes</h1>
+
+<partial name="_StatusMessage" model="Model" />
+
+<h2 class="h5">En cours</h2>
+<partial name="_AlarmTable" model="@(new AlarmTableModel(Model.ActiveAlarms, "Aucune alarme en cours."))" />
+
+<h2 class="h5 mt-4">Historique</h2>
+<partial name="_AlarmTable" model="@(new AlarmTableModel(Model.History, "Aucune alarme enregistrée."))" />

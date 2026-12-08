@@ -1,0 +1,68 @@
+@page
+@using System.Globalization
+@model SimulationModel
+@{
+    ViewData["Title"] = "Simulation";
+}
+
+<h1 class="h3 mb-3">Simulateur</h1>
+
+<partial name="_StatusMessage" model="Model" />
+
+<p class="text-muted">
+    Aucune CTA réelle n'est branchée : un automate simulé tourne en tâche de fond.
+    Cette page permet de changer la météo et de provoquer des pannes pour tester la supervision.
+</p>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h2 class="h5">Température extérieure</h2>
+        <p class="small text-muted">
+            Actuelle : <span data-display="@PointIds.OutdoorTemperature">—</span>.
+            @(Model.OutdoorTemperatureOverride is null ? "Profil journalier automatique." : "Valeur imposée.")
+        </p>
+        <form method="post" asp-page-handler="Outdoor" class="row g-2 align-items-center">
+            <div class="col-auto">
+                <div class="input-group">
+                    <input type="number" class="form-control" name="temperature" min="-20" max="40" step="0.5" required
+                           value="@Model.OutdoorTemperatureOverride?.ToString(CultureInfo.InvariantCulture)" aria-label="Température extérieure imposée" />
+                    <span class="input-group-text">°C</span>
+                </div>
+            </div>
+            <div class="col-auto"><button type="submit" class="btn btn-primary">Imposer</button></div>
+        </form>
+        <form method="post" asp-page-handler="Outdoor" class="mt-2">
+            <button type="submit" class="btn btn-link px-0">Revenir au profil journalier</button>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <h2 class="h5">Pannes</h2>
+        <ul class="list-group list-group-flush">
+            @foreach (var fault in Model.Faults)
+            {
+                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                    <div>
+                        <div class="fw-semibold">
+                            @fault.Label
+                            @if (fault.IsActive)
+                            {
+                                <span class="badge text-bg-danger ms-1">Active</span>
+                            }
+                        </div>
+                        <div class="small text-muted">@fault.Effect</div>
+                    </div>
+                    <form method="post" asp-page-handler="Fault">
+                        <input type="hidden" name="fault" value="@fault.Fault" />
+                        <input type="hidden" name="active" value="@((!fault.IsActive).ToString())" />
+                        <button type="submit" class="btn btn-sm @(fault.IsActive ? "btn-success" : "btn-outline-danger")">
+                            @(fault.IsActive ? "Réparer" : "Déclencher")
+                        </button>
+                    </form>
+                </li>
+            }
+        </ul>
+    </div>
+</div>

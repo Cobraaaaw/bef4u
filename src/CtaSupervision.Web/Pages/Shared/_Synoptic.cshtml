@@ -1,0 +1,76 @@
+@* Synoptique de la CTA. Les valeurs sont mises à jour en temps réel par plant-live.js :
+   data-display = texte formaté, data-level = intensité (0-100 %), data-spin = vitesse de rotation (0-100 %). *@
+<svg class="synoptic" viewBox="0 0 1000 390" role="img" aria-label="Synoptique de la centrale de traitement d'air">
+    <defs>
+        <marker id="flow-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0 0 L10 5 L0 10 z" class="flow-arrow-head" />
+        </marker>
+    </defs>
+
+    @* Gaines : reprise en haut, soufflage en bas *@
+    <rect class="duct duct--extract" x="150" y="70" width="700" height="80" rx="4" />
+    <rect class="duct duct--supply" x="150" y="240" width="700" height="80" rx="4" />
+
+    @* Flux d'air entrant et sortant *@
+    <line class="flow" x1="150" y1="110" x2="62" y2="110" marker-end="url(#flow-arrow)" />
+    <line class="flow" x1="62" y1="280" x2="148" y2="280" marker-end="url(#flow-arrow)" />
+    <line class="flow" x1="938" y1="110" x2="852" y2="110" marker-end="url(#flow-arrow)" />
+    <line class="flow" x1="850" y1="280" x2="938" y2="280" marker-end="url(#flow-arrow)" />
+
+    <text class="syn-label" x="100" y="95" text-anchor="middle">Air rejeté</text>
+    <text class="syn-value" x="100" y="135" text-anchor="middle" data-display="@PointIds.ExhaustTemperature">—</text>
+    <text class="syn-label" x="100" y="265" text-anchor="middle">Air neuf</text>
+    <text class="syn-value" x="100" y="305" text-anchor="middle" data-display="@PointIds.OutdoorTemperature">—</text>
+    <text class="syn-label" x="900" y="95" text-anchor="middle">Air repris</text>
+    <text class="syn-value" x="900" y="135" text-anchor="middle" data-display="@PointIds.ReturnTemperature">—</text>
+    <text class="syn-label" x="900" y="160" text-anchor="middle" data-display="@PointIds.Co2">—</text>
+    <text class="syn-label" x="900" y="265" text-anchor="middle">Air soufflé</text>
+    <text class="syn-value" x="900" y="305" text-anchor="middle" data-display="@PointIds.SupplyTemperature">—</text>
+
+    @* Filtres *@
+    <rect class="filter" x="185" y="242" width="14" height="76" />
+    <rect class="filter" x="780" y="72" width="14" height="76" />
+    <text class="syn-label" x="192" y="350" text-anchor="middle">Filtre</text>
+    <text class="syn-value" x="192" y="370" text-anchor="middle" data-display="@PointIds.SupplyFilterPressureDrop">—</text>
+    <text class="syn-label" x="787" y="58" text-anchor="middle">Filtre</text>
+
+    @* Roue de récupération : traverse les deux gaines *@
+    <rect class="wheel-housing" x="255" y="55" width="70" height="280" rx="8" />
+    <g class="spin" data-spin="@PointIds.WheelSpeed">
+        <circle class="rotor" cx="290" cy="195" r="30" />
+        <line class="rotor-spoke" x1="290" y1="165" x2="290" y2="225" />
+        <line class="rotor-spoke" x1="264" y1="180" x2="316" y2="210" />
+        <line class="rotor-spoke" x1="264" y1="210" x2="316" y2="180" />
+    </g>
+    <text class="syn-label" x="290" y="350" text-anchor="middle">Roue</text>
+    <text class="syn-value" x="290" y="370" text-anchor="middle" data-display="@PointIds.WheelSpeed">—</text>
+
+    <text class="syn-label" x="368" y="350" text-anchor="middle">Après roue</text>
+    <text class="syn-value" x="368" y="370" text-anchor="middle" data-display="@PointIds.AfterWheelTemperature">—</text>
+
+    @* Batteries : l'opacité suit l'ouverture de la vanne *@
+    <rect class="coil coil--cooling" x="425" y="242" width="50" height="76" data-level="@PointIds.CoolingValve" />
+    <text class="syn-label" x="450" y="350" text-anchor="middle">Batt. froide</text>
+    <text class="syn-value" x="450" y="370" text-anchor="middle" data-display="@PointIds.CoolingValve">—</text>
+
+    <rect class="coil coil--heating" x="525" y="242" width="50" height="76" data-level="@PointIds.HeatingValve" />
+    <text class="syn-label" x="550" y="350" text-anchor="middle">Batt. chaude</text>
+    <text class="syn-value" x="550" y="370" text-anchor="middle" data-display="@PointIds.HeatingValve">—</text>
+
+    @* Ventilateurs *@
+    <circle class="fan-casing" cx="680" cy="280" r="30" />
+    <g class="spin" data-spin="@PointIds.SupplyFanSpeed">
+        <line class="fan-blade" x1="680" y1="256" x2="680" y2="304" />
+        <line class="fan-blade" x1="656" y1="280" x2="704" y2="280" />
+    </g>
+    <text class="syn-label" x="680" y="350" text-anchor="middle">Ventilateur</text>
+    <text class="syn-value" x="680" y="370" text-anchor="middle" data-display="@PointIds.SupplyFanSpeed">—</text>
+
+    <circle class="fan-casing" cx="560" cy="110" r="30" />
+    <g class="spin" data-spin="@PointIds.ExtractFanSpeed">
+        <line class="fan-blade" x1="560" y1="86" x2="560" y2="134" />
+        <line class="fan-blade" x1="536" y1="110" x2="584" y2="110" />
+    </g>
+    <text class="syn-label" x="560" y="40" text-anchor="middle">Ventilateur reprise</text>
+    <text class="syn-value" x="560" y="58" text-anchor="middle" data-display="@PointIds.ExtractFanSpeed">—</text>
+</svg>

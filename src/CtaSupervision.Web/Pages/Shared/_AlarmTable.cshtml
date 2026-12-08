@@ -1,0 +1,44 @@
+@using CtaSupervision.Web.ViewModels
+@model AlarmTableModel
+
+@if (Model.Alarms.Count == 0)
+{
+    <p class="text-muted">@Model.EmptyMessage</p>
+}
+else
+{
+    <table class="table table-sm align-middle bg-white">
+        <thead>
+            <tr>
+                <th>Gravité</th>
+                <th>Alarme</th>
+                <th>Apparue</th>
+                <th>Disparue</th>
+                <th>Acquittement</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var alarm in Model.Alarms)
+            {
+                <tr>
+                    <td><span class="badge @alarm.Severity.ToBadgeClass()">@alarm.Severity.ToLabel()</span></td>
+                    <td>@alarm.Label</td>
+                    <td>@PointValueFormatter.FormatTimestamp(alarm.RaisedAt)</td>
+                    <td>@(alarm.ClearedAt is { } cleared ? PointValueFormatter.FormatTimestamp(cleared) : "En cours")</td>
+                    <td>
+                        @if (alarm.AcknowledgedAt is { } acknowledged)
+                        {
+                            <span class="small text-muted">@alarm.AcknowledgedBy, @PointValueFormatter.FormatTimestamp(acknowledged)</span>
+                        }
+                        else
+                        {
+                            <form method="post" asp-page="/Alarms" asp-page-handler="Acknowledge" asp-route-id="@alarm.Id">
+                                <button type="submit" class="btn btn-sm btn-outline-primary">Acquitter</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

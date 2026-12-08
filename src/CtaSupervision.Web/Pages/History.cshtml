@@ -1,0 +1,41 @@
+@page
+@model HistoryModel
+@{
+    ViewData["Title"] = "Historique";
+}
+
+<h1 class="h3 mb-3">Historique</h1>
+
+<div class="card">
+    <div class="card-body">
+        <div class="row g-2 mb-3">
+            <div class="col-md-6">
+                <label class="form-label" for="history-point">Point</label>
+                <select class="form-select" id="history-point">
+                    @foreach (var point in Model.ChartablePoints)
+                    {
+                        <option value="@point.Id" data-unit="@point.Unit" selected="@(point.Id == PointIds.SupplyTemperature)">@point.Label</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="history-period">Période</label>
+                <select class="form-select" id="history-period">
+                    @foreach (var period in HistoryModel.Periods)
+                    {
+                        <option value="@period.Minutes" selected="@(period.Minutes == 60)">@period.Label</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <div class="chart-container">
+            <canvas id="history-chart" aria-label="Courbe historique du point sélectionné"></canvas>
+        </div>
+        <p class="small text-muted mt-2 mb-0" id="history-status"></p>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.min.js"></script>
+    <script src="~/js/history.js" asp-append-version="true"></script>
+}
