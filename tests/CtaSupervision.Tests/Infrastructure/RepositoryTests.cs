@@ -2,6 +2,7 @@ using CtaSupervision.Application.Models;
 using CtaSupervision.Domain.Alarms;
 using CtaSupervision.Domain.Alarms.Conditions;
 using CtaSupervision.Infrastructure.Persistence.Repositories;
+using Microsoft.EntityFrameworkCore;
 
 namespace CtaSupervision.Tests.Infrastructure;
 
@@ -104,5 +105,16 @@ public sealed class RepositoryTests
         var recent = await auditLog.GetRecentAsync(1, CancellationToken.None);
 
         Assert.That(recent.Single().User, Is.EqualTo("b"));
+    }
+
+    [Test]
+    public async Task Deux_comptes_ne_peuvent_pas_avoir_le_meme_identifiant()
+    {
+        await using var context = _database.CreateContext();
+        var repository = new EfUserAccountRepository(context);
+        await repository.AddAsync(new UserAccount(0, "alice", "Alice", "Viewer", "hash"), CancellationToken.None);
+
+        Assert.ThrowsAsync<DbUpdateException>(() =>
+            repository.AddAsync(new UserAccount(0, "alice", "Alice bis", "Viewer", "hash"), CancellationToken.None));
     }
 }
