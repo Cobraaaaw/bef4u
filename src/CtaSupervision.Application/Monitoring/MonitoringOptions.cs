@@ -10,4 +10,7 @@ public sealed class MonitoringOptions
 
     /// <summary>Intervalle d'enregistrement de l'historique.</summary>
     public TimeSpan HistoryInterval { get; set; } = TimeSpan.FromSeconds(10);
+
+    /// <summary>Intervalle de vérification du planning horaire.</summary>
+    public TimeSpan ScheduleInterval { get; set; } = TimeSpan.FromSeconds(30);
 }

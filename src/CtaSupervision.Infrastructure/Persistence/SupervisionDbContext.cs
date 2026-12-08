@@ -14,6 +14,10 @@ public sealed class SupervisionDbContext(DbContextOptions<SupervisionDbContext> 
 
     public DbSet<UserAccountRecord> Users => Set<UserAccountRecord>();
 
+    public DbSet<ScheduleSlotRecord> ScheduleSlots => Set<ScheduleSlotRecord>();
+
+    public DbSet<ScheduleSettingsRecord> ScheduleSettings => Set<ScheduleSettingsRecord>();
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         ArgumentNullException.ThrowIfNull(configurationBuilder);
