@@ -1,6 +1,8 @@
 using CtaSupervision.Application.Models;
 using CtaSupervision.Domain.Alarms;
 using CtaSupervision.Domain.Alarms.Conditions;
+using CtaSupervision.Domain.Points;
+using CtaSupervision.Domain.Scheduling;
 using CtaSupervision.Infrastructure.Persistence.Repositories;
 using Microsoft.EntityFrameworkCore;
 
@@ -116,5 +118,37 @@ public sealed class RepositoryTests
 
         Assert.ThrowsAsync<DbUpdateException>(() =>
             repository.AddAsync(new UserAccount(0, "alice", "Alice bis", "Viewer", "hash"), CancellationToken.None));
+    }
+
+    [Test]
+    public async Task Les_plages_du_planning_sont_triees_du_lundi_au_dimanche()
+    {
+        await using var context = _database.CreateContext();
+        var repository = new EfScheduleRepository(context);
+        await repository.AddSlotAsync(new ScheduleSlot(0, DayOfWeek.Sunday, new TimeOnly(8, 0), new TimeOnly(12, 0), OperatingMode.Comfort), CancellationToken.None);
+        await repository.AddSlotAsync(new ScheduleSlot(0, DayOfWeek.Monday, new TimeOnly(13, 0), new TimeOnly(18, 0), OperatingMode.Comfort), CancellationToken.None);
+        await repository.AddSlotAsync(new ScheduleSlot(0, DayOfWeek.Monday, new TimeOnly(7, 0), new TimeOnly(12, 0), OperatingMode.Comfort), CancellationToken.None);
+
+        var slots = await repository.GetSlotsAsync(CancellationToken.None);
+
+        Assert.That(slots.Select(slot => (slot.Day, slot.Start.Hour)),
+            Is.EqualTo([(DayOfWeek.Monday, 7), (DayOfWeek.Monday, 13), (DayOfWeek.Sunday, 8)]));
+    }
+
+    [Test]
+    public async Task Les_reglages_du_planning_sont_crees_puis_mis_a_jour()
+    {
+        await using var context = _database.CreateContext();
+        var repository = new EfScheduleRepository(context);
+
+        var initial = await repository.GetSettingsAsync(CancellationToken.None);
+        await repository.SaveSettingsAsync(new ScheduleSettings(true, OperatingMode.Off), CancellationToken.None);
+        await repository.SaveSettingsAsync(new ScheduleSettings(true, OperatingMode.Economy), CancellationToken.None);
+
+        Assert.Multiple(async () =>
+        {
+            Assert.That(initial, Is.EqualTo(ScheduleSettings.Default));
+            Assert.That(await repository.GetSettingsAsync(CancellationToken.None), Is.EqualTo(new ScheduleSettings(true, OperatingMode.Economy)));
+        });
     }
 }

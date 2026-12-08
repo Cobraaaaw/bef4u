@@ -3,59 +3,27 @@ using CtaSupervision.Application.Monitoring;
 
 namespace CtaSupervision.Web.Workers;
 
-/// <summary>
-/// Boucle de supervision : exécute un cycle à intervalle régulier.
-/// Une erreur isolée est journalisée sans arrêter la boucle.
-/// </summary>
+/// <summary>Boucle de supervision : un cycle de lecture de l'automate à chaque intervalle.</summary>
 public sealed partial class PlantPollingWorker(
     IServiceScopeFactory scopeFactory,
     MonitoringOptions options,
     TimeProvider timeProvider,
-    ILogger<PlantPollingWorker> logger) : BackgroundService
+    ILogger<PlantPollingWorker> logger) : PeriodicScopedWorker(scopeFactory, timeProvider, logger)
 {
     private bool? _communicationOk;
 
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    protected override TimeSpan Interval => options.PollingInterval;
+
+    protected override Task InitializeAsync(IServiceProvider services, CancellationToken cancellationToken) =>
+        services.GetRequiredService<IAlarmService>().CloseOrphanedAlarmsAsync(cancellationToken);
+
+    protected override async Task RunOnceAsync(IServiceProvider services, CancellationToken cancellationToken)
     {
-        await CloseOrphanedAlarmsAsync(stoppingToken).ConfigureAwait(false);
+        var snapshot = await services.GetRequiredService<IPlantMonitor>()
+            .RunCycleAsync(cancellationToken)
+            .ConfigureAwait(false);
 
-        using var timer = new PeriodicTimer(options.PollingInterval, timeProvider);
-        do
-        {
-            await RunCycleSafelyAsync(stoppingToken).ConfigureAwait(false);
-        }
-        while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false));
-    }
-
-    private async Task CloseOrphanedAlarmsAsync(CancellationToken cancellationToken)
-    {
-        var scope = scopeFactory.CreateAsyncScope();
-        await using (scope.ConfigureAwait(false))
-        {
-            await scope.ServiceProvider.GetRequiredService<IAlarmService>()
-                .CloseOrphanedAlarmsAsync(cancellationToken)
-                .ConfigureAwait(false);
-        }
-    }
-
-    private async Task RunCycleSafelyAsync(CancellationToken cancellationToken)
-    {
-        try
-        {
-            var scope = scopeFactory.CreateAsyncScope();
-            await using (scope.ConfigureAwait(false))
-            {
-                var snapshot = await scope.ServiceProvider.GetRequiredService<IPlantMonitor>()
-                    .RunCycleAsync(cancellationToken)
-                    .ConfigureAwait(false);
-
-                ReportCommunicationChange(snapshot.State.IsCommunicationOk);
-            }
-        }
-        catch (Exception exception) when (exception is not OperationCanceledException)
-        {
-            LogCycleFailed(exception);
-        }
+        ReportCommunicationChange(snapshot.State.IsCommunicationOk);
     }
 
     private void ReportCommunicationChange(bool communicationOk)
@@ -81,7 +49,4 @@ public sealed partial class PlantPollingWorker(
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Communication avec l'automate perdue : les valeurs affichées sont périmées.")]
     private partial void LogCommunicationLost();
-
-    [LoggerMessage(Level = LogLevel.Error, Message = "Échec d'un cycle de supervision.")]
-    private partial void LogCycleFailed(Exception exception);
 }

@@ -42,6 +42,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<IAlarmRepository, EfAlarmRepository>();
         services.AddScoped<IAuditLog, EfAuditLog>();
         services.AddScoped<IUserAccountRepository, EfUserAccountRepository>();
+        services.AddScoped<IScheduleRepository, EfScheduleRepository>();
 
         return services;
     }

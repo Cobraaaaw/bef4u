@@ -34,6 +34,7 @@
                         <li class="nav-item"><a class="nav-link" asp-page="/Index">Synoptique</a></li>
                         <li class="nav-item"><a class="nav-link" asp-page="/Commands">Commandes</a></li>
                         <li class="nav-item"><a class="nav-link" asp-page="/Alarms">Alarmes</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-page="/Schedule">Planning</a></li>
                         <li class="nav-item"><a class="nav-link" asp-page="/History">Historique</a></li>
                         @if (isAdministrator)
                         {
@@ -45,7 +46,7 @@
                         }
                     </ul>
                     <div class="d-flex align-items-center gap-2 small">
-                        <span class="text-white-50" data-timestamp>—</span>
+                        <span class="text-white-50 d-none d-xl-inline" data-timestamp>—</span>
                         <span class="badge text-bg-secondary" data-communication>Connexion…</span>
                         <a asp-page="/Alarms" class="badge text-bg-secondary text-decoration-none" data-alarm-count>0 alarme</a>
                         <span class="text-white ms-2">@User.Identity!.Name

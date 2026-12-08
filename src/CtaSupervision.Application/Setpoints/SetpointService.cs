@@ -7,7 +7,11 @@ namespace CtaSupervision.Application.Setpoints;
 
 public interface ISetpointService
 {
+    /// <summary>Modifie une consigne au nom de l'utilisateur connecté.</summary>
     Task<OperationResult> ChangeAsync(string pointId, double value, CancellationToken cancellationToken);
+
+    /// <summary>Modifie une consigne au nom d'un acteur explicite (ex. le planning horaire).</summary>
+    Task<OperationResult> ChangeOnBehalfAsync(string pointId, double value, string actor, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<AuditEntry>> GetRecentChangesAsync(int count, CancellationToken cancellationToken);
 }
@@ -24,7 +28,14 @@ public sealed class SetpointService(
     ICurrentUser currentUser,
     TimeProvider timeProvider) : ISetpointService
 {
-    public async Task<OperationResult> ChangeAsync(string pointId, double value, CancellationToken cancellationToken)
+    public Task<OperationResult> ChangeAsync(string pointId, double value, CancellationToken cancellationToken) =>
+        ChangeOnBehalfAsync(pointId, value, currentUser.Name, cancellationToken);
+
+    public async Task<OperationResult> ChangeOnBehalfAsync(
+        string pointId,
+        double value,
+        string actor,
+        CancellationToken cancellationToken)
     {
         if (catalog.Find(pointId) is not { } point)
         {
@@ -48,7 +59,7 @@ public sealed class SetpointService(
             return OperationResult.Failure($"L'automate n'a pas pris en compte « {point.Label} » : {exception.Message}");
         }
 
-        var entry = new AuditEntry(timeProvider.GetUtcNow(), currentUser.Name, pointId, previousValue, value);
+        var entry = new AuditEntry(timeProvider.GetUtcNow(), actor, pointId, previousValue, value);
         await auditLog.RecordAsync(entry, cancellationToken).ConfigureAwait(false);
 
         return OperationResult.Success();
