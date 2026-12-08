@@ -2,6 +2,7 @@ using CtaSupervision.Application.Abstractions;
 using CtaSupervision.Infrastructure.Configuration;
 using CtaSupervision.Infrastructure.Persistence;
 using CtaSupervision.Infrastructure.Persistence.Repositories;
+using CtaSupervision.Infrastructure.Security;
 using CtaSupervision.Infrastructure.Simulation;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -21,6 +22,7 @@ public static class InfrastructureServiceCollectionExtensions
 
         return services
             .AddPersistence(configuration)
+            .AddSecurity(configuration)
             .AddPlantDriver(configuration);
     }
 
@@ -39,6 +41,15 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<IMeasurementRepository, EfMeasurementRepository>();
         services.AddScoped<IAlarmRepository, EfAlarmRepository>();
         services.AddScoped<IAuditLog, EfAuditLog>();
+        services.AddScoped<IUserAccountRepository, EfUserAccountRepository>();
+
+        return services;
+    }
+
+    private static IServiceCollection AddSecurity(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.Configure<UserSeedingOptions>(configuration.GetSection(UserSeedingOptions.SectionName));
+        services.AddSingleton<IPasswordHasher, AspNetPasswordHasher>();
 
         return services;
     }

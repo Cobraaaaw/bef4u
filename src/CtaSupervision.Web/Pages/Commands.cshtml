@@ -16,6 +16,12 @@
             Chaque modification est enregistrée dans le journal.
         </p>
 
+        @if (!Model.CanOperate)
+        {
+            <div class="alert alert-info py-2">Votre rôle permet de consulter les consignes, pas de les modifier.</div>
+        }
+
+        <fieldset disabled="@(!Model.CanOperate)">
         @foreach (var setpoint in Model.Setpoints)
         {
             var point = setpoint.Point;
@@ -54,6 +60,7 @@
                 </div>
             </form>
         }
+        </fieldset>
     </div>
 </div>
 

@@ -2,6 +2,7 @@ using CtaSupervision.Application.Abstractions;
 using CtaSupervision.Application.Alarms;
 using CtaSupervision.Application.History;
 using CtaSupervision.Application.Monitoring;
+using CtaSupervision.Application.Security;
 using CtaSupervision.Application.Setpoints;
 using CtaSupervision.Domain.Alarms;
 using CtaSupervision.Domain.Kpis;
@@ -60,6 +61,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<ISetpointService, SetpointService>();
         services.AddScoped<IAlarmService, AlarmService>();
         services.AddScoped<IHistoryService, HistoryService>();
+        services.AddScoped<IUserService, UserService>();
     }
 
     private static void AddWebAdapters(IServiceCollection services)

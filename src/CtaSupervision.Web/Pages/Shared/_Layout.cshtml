@@ -1,5 +1,14 @@
-﻿@using CtaSupervision.Infrastructure.Simulation
+﻿@using System.Security.Claims
+@using CtaSupervision.Application.Security
+@using CtaSupervision.Infrastructure.Simulation
+@using CtaSupervision.Web.Security
+@using Microsoft.AspNetCore.Authorization
 @inject IEnumerable<ISimulationControl> SimulationControls
+@inject IAuthorizationService Authorization
+@{
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var isAdministrator = isAuthenticated && (await Authorization.AuthorizeAsync(User, Policies.CanAdminister)).Succeeded;
+}
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -10,8 +19,10 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
+    @if (isAuthenticated)
+    {
     <header>
-        <nav class="navbar navbar-expand-md navbar-dark bg-dark mb-4">
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
             <div class="container">
                 <a class="navbar-brand" asp-page="/Index">Supervision CTA</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-nav"
@@ -24,20 +35,31 @@
                         <li class="nav-item"><a class="nav-link" asp-page="/Commands">Commandes</a></li>
                         <li class="nav-item"><a class="nav-link" asp-page="/Alarms">Alarmes</a></li>
                         <li class="nav-item"><a class="nav-link" asp-page="/History">Historique</a></li>
-                        @if (SimulationControls.Any())
+                        @if (isAdministrator)
                         {
-                            <li class="nav-item"><a class="nav-link" asp-page="/Simulation">Simulation</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-page="/Users">Utilisateurs</a></li>
+                            @if (SimulationControls.Any())
+                            {
+                                <li class="nav-item"><a class="nav-link" asp-page="/Simulation">Simulation</a></li>
+                            }
                         }
                     </ul>
                     <div class="d-flex align-items-center gap-2 small">
                         <span class="text-white-50" data-timestamp>—</span>
                         <span class="badge text-bg-secondary" data-communication>Connexion…</span>
                         <a asp-page="/Alarms" class="badge text-bg-secondary text-decoration-none" data-alarm-count>0 alarme</a>
+                        <span class="text-white ms-2">@User.Identity!.Name
+                            <span class="text-white-50">(@Roles.LabelOf(User.FindFirstValue(ClaimTypes.Role) ?? string.Empty))</span>
+                        </span>
+                        <form method="post" asp-page="/Account/Logout" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-light">Déconnexion</button>
+                        </form>
                     </div>
                 </div>
             </div>
         </nav>
     </header>
+    }
 
     <div class="container">
         <main role="main" class="pb-4">
@@ -46,8 +68,11 @@
     </div>
 
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/lib/signalr/signalr.min.js"></script>
-    <script src="~/js/plant-live.js" asp-append-version="true"></script>
+    @if (isAuthenticated)
+    {
+        <script src="~/lib/signalr/signalr.min.js"></script>
+        <script src="~/js/plant-live.js" asp-append-version="true"></script>
+    }
 
     @await RenderSectionAsync("Scripts", required: false)
 </body>
