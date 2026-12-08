@@ -1,5 +1,6 @@
 using CtaSupervision.Application.Abstractions;
 using CtaSupervision.Infrastructure.Configuration;
+using CtaSupervision.Infrastructure.Modbus;
 using CtaSupervision.Infrastructure.Persistence;
 using CtaSupervision.Infrastructure.Persistence.Repositories;
 using CtaSupervision.Infrastructure.Security;
@@ -62,6 +63,7 @@ public static class InfrastructureServiceCollectionExtensions
         return options.Driver switch
         {
             PlantDriverKind.Simulation => services.AddSimulatedPlant(configuration),
+            PlantDriverKind.Modbus => services.AddModbusPlant(configuration),
             _ => throw new NotSupportedException($"Pilote d'automate non pris en charge : {options.Driver}."),
         };
     }
@@ -73,6 +75,16 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<ISimulationControl>(provider => provider.GetRequiredService<SimulatedAirHandlingUnit>());
         services.AddSingleton<IPlantDriver, SimulatedPlantDriver>();
         services.AddHostedService<SimulationEngine>();
+
+        return services;
+    }
+
+    private static IServiceCollection AddModbusPlant(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.Configure<ModbusOptions>(configuration.GetSection(ModbusOptions.SectionName));
+        services.AddSingleton(provider => provider.GetRequiredService<IOptions<ModbusOptions>>().Value);
+        services.AddSingleton<IModbusClient, ModbusTcpClient>();
+        services.AddSingleton<IPlantDriver, ModbusPlantDriver>();
 
         return services;
     }
