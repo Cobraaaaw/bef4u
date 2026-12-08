@@ -1,5 +1,6 @@
 @page
 @using System.Globalization
+@using CtaSupervision.Web.ViewModels
 @model CommandsModel
 @{
     ViewData["Title"] = "Commandes";
@@ -33,10 +34,7 @@
                     @if (point.IsEnumerated)
                     {
                         <select class="form-select" id="value-@point.Id" name="value">
-                            @foreach (var (optionValue, optionLabel) in point.Options)
-                            {
-                                <option value="@optionValue" selected="@(setpoint.CurrentValue == optionValue)">@optionLabel</option>
-                            }
+                            <partial name="_OptionList" model="@(new OptionListModel(point.Options, setpoint.CurrentValue))" />
                         </select>
                     }
                     else
